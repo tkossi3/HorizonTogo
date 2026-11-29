@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
@@ -17,8 +17,14 @@ export function StoreProvider({ children }) {
   const [favorites, setFavorites] = usePersisted("ht:fav", []);
   const [reservations, setReservations] = usePersisted("ht:res", []);
   const [toast, setToast] = useState("");
+  const toastTimer = useRef(null);
 
-  const notify = (m) => { setToast(m); setTimeout(() => setToast(""), 2600); };
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+  const notify = (m) => {
+    clearTimeout(toastTimer.current);
+    setToast(m);
+    toastTimer.current = setTimeout(() => setToast(""), 2600);
+  };
   const toggleFavorite = (id) =>
     setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
   const addReservation = (r) => {

@@ -9,17 +9,16 @@ export const Stars = ({ value }) => (
   </span>
 );
 
-export default function Card({ item }) {
+export default function Card({ item, compact = false }) {
   const { favorites, toggleFavorite } = useStore();
   const [modal, setModal] = useState(false);
   const fav = favorites.includes(item.id);
-  const bookable = item.type !== "site";
   return (
-    <article className="card">
-      <div className="cover" style={item.img ? { backgroundImage: `url(${item.img})` } : undefined}>
+    <article className={compact ? "card place-card" : "card"}>
+      <div className="cover" style={item.img ? { backgroundImage: `url("${item.img}")` } : undefined}>
         {!item.img && <span>{item.emoji}</span>}
         <button className={fav ? "heart on" : "heart"} onClick={() => toggleFavorite(item.id)}
-          aria-pressed={fav} aria-label="Ajouter aux favoris">♥</button>
+          aria-pressed={fav} aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"}>♥</button>
       </div>
       <div className="card-body">
         <h3>{item.name}</h3>
@@ -27,7 +26,7 @@ export default function Card({ item }) {
         <p>{item.desc}</p>
         <p className="rate"><Stars value={item.rating} /> <b>{item.rating}</b>/5 · {item.reviews} avis</p>
         {item.price && <p className="price">À partir de {fmt(item.price)}</p>}
-        {bookable && <button className="btn" onClick={() => setModal(true)}>Réserver</button>}
+        <button className="btn" onClick={() => setModal(true)}>Réserver</button>
       </div>
       {modal && <ReserveModal item={item} onClose={() => setModal(false)} />}
     </article>
